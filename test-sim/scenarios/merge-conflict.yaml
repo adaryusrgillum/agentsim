@@ -1,0 +1,82 @@
+name: "Merge Conflict Resolution"
+description: "Two developers work on the same file and create a merge conflict"
+duration: "5m"
+
+agents:
+  - name: "Alice"
+    personality: "aggressive-dev"
+    role: "feature-dev"
+    
+  - name: "Bob"
+    personality: "careful-reviewer"
+    role: "feature-dev"
+
+setup:
+  - type: git
+    action: create-repo
+    name: "product-api"
+    
+  - type: git
+    action: create-branch
+    repo: "product-api"
+    branch: "feature/auth"
+    from: "main"
+    
+  - type: git
+    action: create-branch
+    repo: "product-api"
+    branch: "feature/routes"
+    from: "main"
+
+steps:
+  - agent: "Alice"
+    action: git_commit
+    repo: "product-api"
+    branch: "feature/auth"
+    files:
+      - path: "src/app.js"
+        content: |
+          const express = require('express');
+          const auth = require('./auth');
+          
+          const app = express();
+          app.use(auth.middleware);
+          
+          module.exports = app;
+    message: "Add auth middleware"
+    
+  - agent: "Bob"
+    action: git_commit
+    repo: "product-api"
+    branch: "feature/routes"
+    files:
+      - path: "src/app.js"
+        content: |
+          const express = require('express');
+          const routes = require('./routes');
+          
+          const app = express();
+          app.use('/api', routes);
+          
+          module.exports = app;
+    message: "Add API routes"
+    
+  - agent: "Alice"
+    action: git_merge
+    repo: "product-api"
+    branch: "main"
+    from: "feature/auth"
+    expect: conflict
+    
+  - agent: "Bob"
+    action: git_merge
+    repo: "product-api"
+    branch: "main"
+    from: "feature/routes"
+    expect: conflict
+
+outcomes:
+  - type: git_conflict
+    repo: "product-api"
+    file: "src/app.js"
+    resolved: true

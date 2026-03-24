@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.env
+.env.local
+data/
+sessions/
+*.db
+.DS_Store
+coverage/
+*.pid
+.vscode/
+.idea/

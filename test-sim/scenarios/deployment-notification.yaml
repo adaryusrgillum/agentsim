@@ -1,0 +1,69 @@
+name: "Deployment Notification Flow"
+description: "CI/CD pipeline notifies team via Slack about deployment status"
+duration: "3m"
+
+agents:
+  - name: "CI-Bot"
+    personality: "system-bot"
+    role: "automation"
+    
+  - name: "Sarah"
+    personality: "careful-reviewer"
+    role: "tech-lead"
+    
+  - name: "Mike"
+    personality: "ninja-coder"
+    role: "devops"
+
+setup:
+  - type: slack
+    action: create-workspace
+    name: "Engineering"
+    
+  - type: slack
+    action: create-channel
+    workspace: "Engineering"
+    channel: "deployments"
+    
+  - type: slack
+    action: invite-users
+    workspace: "Engineering"
+    channel: "deployments"
+    users: ["CI-Bot", "Sarah", "Mike"]
+
+steps:
+  - agent: "CI-Bot"
+    action: slack_message
+    workspace: "Engineering"
+    channel: "deployments"
+    message: "🚀 Starting deployment of product-api v2.4.0 to production..."
+    
+  - agent: "Mike"
+    action: slack_react
+    workspace: "Engineering"
+    channel: "deployments"
+    emoji: "👀"
+    
+  - agent: "CI-Bot"
+    action: slack_message
+    workspace: "Engineering"
+    channel: "deployments"
+    message: "⚠️ Deployment failed: Database migration error"
+    
+  - agent: "Sarah"
+    action: slack_thread
+    workspace: "Engineering"
+    channel: "deployments"
+    reply_to: "previous"
+    message: "Checking the migration script now..."
+    
+  - agent: "Mike"
+    action: slack_message
+    workspace: "Engineering"
+    channel: "deployments"
+    message: "Rolling back to v2.3.9"
+
+outcomes:
+  - type: slack_notification
+    channel: "deployments"
+    message_count: 5
