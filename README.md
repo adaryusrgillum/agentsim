@@ -1,3 +1,5 @@
+![AgentSim Banner](web/public/banner.png)
+
 # AGENTSIM - AI Agent Sandbox Simulator
 
 🎮 A Docker-based simulation environment for testing multi-agent interactions.
